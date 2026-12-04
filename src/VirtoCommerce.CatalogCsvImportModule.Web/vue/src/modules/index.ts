@@ -1,17 +1,14 @@
 import * as blades from "./pages";
 import * as locales from "./locales";
 import { defineAppModule, useExtensionPoint } from "@vc-shell/framework";
-import { markRaw } from "vue";
 import type { CatalogToolbarCommand } from "./toolbar";
 import "./styles.scss";
 
 // CSV export/import on the Catalog list toolbar (legacy: catalogExportService/catalogImportService registrations)
-const none = markRaw({ render: () => null });
 const toolbar = useExtensionPoint("catalog-items-toolbar");
 toolbar.add({
   id: "csv-export",
   priority: 10,
-  component: none,
   meta: {
     title: "CSVIMPORT.EXPORT",
     icon: "lucide-download",
@@ -32,7 +29,6 @@ toolbar.add({
 toolbar.add({
   id: "csv-import",
   priority: 20,
-  component: none,
   meta: {
     title: "CSVIMPORT.IMPORT",
     icon: "lucide-upload",
