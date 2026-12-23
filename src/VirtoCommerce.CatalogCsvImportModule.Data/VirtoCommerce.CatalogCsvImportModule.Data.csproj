@@ -14,6 +14,7 @@
     <SonarQubeTestProject>false</SonarQubeTestProject>
   </PropertyGroup>
   <ItemGroup>
+    <PackageReference Include="VirtoCommerce.Platform.Security" Version="3.1113.0" />
     <PackageReference Include="CsvHelper" Version="33.1.0" />
     
     <PackageReference Include="VirtoCommerce.CatalogModule.Data" Version="3.1048.0" />
@@ -25,7 +26,7 @@
 
   <!--Workaround for vulnerable transitive packages-->
   <ItemGroup>
-    <PackageReference Include="Microsoft.Extensions.Caching.Memory" Version="10.0.12" />
+    <PackageReference Include="Microsoft.Extensions.Caching.Memory" Version="10.0.16" />
   </ItemGroup>
 
 </Project>
