@@ -1,5 +1,4 @@
 using System;
-using AutoMapper;
 using FluentAssertions;
 using VirtoCommerce.CatalogCsvImportModule.Core.Model;
 using VirtoCommerce.CatalogCsvImportModule.Data.Services;
@@ -11,37 +10,7 @@ namespace VirtoCommerce.CatalogCsvImportModule.Tests;
 
 public class CatalogCsvImportModuleMapperTests
 {
-    private static readonly IMapper _legacyMapper = new MapperConfiguration(cfg =>
-        cfg.AddProfile<LegacyCatalogProductMappingProfile>()).CreateMapper();
-
     private readonly CatalogCsvImportModuleMapper _mapper = new();
-
-    [Fact]
-    public void LegacyAutoMapper_WithDerivedProfileRegistered_MapsDerivedPropertyViaPolymorphism()
-    {
-        var legacyMapperWithBothProfiles = new MapperConfiguration(cfg =>
-            cfg.AddProfile<LegacyDerivedCatalogProductMappingProfile>()).CreateMapper();
-
-        CsvProduct source = new DerivedCsvProductStandIn { Id = "id-1", ExtraProperty = "extra-value" };
-        CatalogProduct target = new DerivedCatalogProductStandIn();
-
-        legacyMapperWithBothProfiles.Map(source, target);
-
-        target.Id.Should().Be("id-1");
-        ((DerivedCatalogProductStandIn)target).ExtraProperty.Should().Be("extra-value");
-    }
-
-    [Fact]
-    public void LegacyAutoMapper_WithoutDerivedProfile_FallsBackToBaseMapWithoutThrowing()
-    {
-        CsvProduct source = new DerivedCsvProductStandIn { Id = "id-1", ExtraProperty = "extra-value" };
-        CatalogProduct target = new DerivedCatalogProductStandIn();
-
-        _legacyMapper.Map(source, target);
-
-        target.Id.Should().Be("id-1");
-        ((DerivedCatalogProductStandIn)target).ExtraProperty.Should().BeNull();
-    }
 
     [Fact]
     public void MapTo_NullSource_DoesNotThrowAndLeavesTargetUntouched()
@@ -93,17 +62,18 @@ public class CatalogCsvImportModuleMapperTests
     }
 
     [Fact]
-    public void MapTo_ProducesSameResultAsLegacyAutoMapperConventionMap()
+    public void MapTo_CopiesEveryCatalogProductMember()
     {
         var source = CreateFullyPopulatedCsvProduct();
-
-        var expected = new CatalogProduct();
-        _legacyMapper.Map(source, expected);
 
         var actual = new CatalogProduct();
         _mapper.MapTo(source, actual);
 
-        actual.Should().BeEquivalentTo(expected);
+        // Every CatalogProduct member of the CSV product is copied; CsvProduct-only members are not part of the target.
+        actual.Should().BeEquivalentTo(source, options => options
+            .ComparingByMembers<CsvProduct>()
+            .ComparingByMembers<CatalogProduct>()
+            .ExcludingMissingMembers());
     }
 
     private static CsvProduct CreateFullyPopulatedCsvProduct()
